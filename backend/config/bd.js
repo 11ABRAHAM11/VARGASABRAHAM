@@ -13,7 +13,8 @@ export const sequelize = new Sequelize(
         logging: false,
         dialectOptions: {
             ssl: {
-                rejectUnauthorized: true // Obligatorio para TiDB Cloud
+                minVersion: 'TLSv1.2', // Fuerza una conexión segura
+                rejectUnauthorized: true // Valida el certificado de TiDB Cloud
             }
         }
     }
@@ -22,10 +23,10 @@ export const sequelize = new Sequelize(
 export const conectaBD = async () => {
     try {
         await sequelize.authenticate();
-        console.log(' Conectado a TiDB Cloud correctamente.');
+        console.log('✅ Conectado a TiDB Cloud correctamente.');
         await sequelize.sync({ alter: false }); 
-        console.log(' Modelos sincronizados.');
+        console.log('✅ Modelos sincronizados.');
     } catch (error) {
-        console.error(' Error de conexión:', error);
+        console.error('❌ Error de conexión:', error);
     }
 };
