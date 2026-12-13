@@ -1,14 +1,15 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 import { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import '../auth.css';
+
+// 1. La constante va DESPUÉS de los imports
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export default function ResetPassword() {
   const [nuevaPassword, setNuevaPassword] = useState('');
   const [error, setError] = useState('');
   const [exito, setExito] = useState('');
 
-  // Extraemos el token de la URL (ej: ?token=abc123)
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token'); 
   const navigate = useNavigate();
@@ -23,7 +24,8 @@ export default function ResetPassword() {
     }
 
     try {
-      const res = await fetch('/api/auth/reset-password', {
+      // 2. Usamos API_URL
+      const res = await fetch(`${API_URL}/api/auth/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token, nuevaPassword })

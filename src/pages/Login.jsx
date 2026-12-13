@@ -1,8 +1,10 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate, Link } from 'react-router-dom'; // <-- Asegúrate de tener Link aquí
+import { useNavigate, Link } from 'react-router-dom'; 
 import '../auth.css';
+
+// Esta es la URL de tu backend en Render
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -16,7 +18,10 @@ export default function Login() {
 
   const cargarCaptcha = async () => {
     try {
-      const res = await fetch('/api/auth/captcha');
+      // 1. Usamos API_URL y agregamos credentials: 'include'
+      const res = await fetch(`${API_URL}/api/auth/captcha`, {
+        credentials: 'include' 
+      });
       const svgText = await res.text();
       setCaptchaImg(svgText);
     } catch (err) {
@@ -33,9 +38,11 @@ export default function Login() {
     setError('');
 
     try {
-      const res = await fetch('/api/auth/login', {
+      // 2. Usamos API_URL y agregamos credentials: 'include'
+      const res = await fetch(`${API_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ email, password, captchaTexto })
       });
 
@@ -85,7 +92,6 @@ export default function Login() {
           </button>
         </form>
 
-        {/*  AQUÍ ESTÁN LOS ENLACES  */}
         <div className="auth-link-text">
           ¿No tienes una cuenta? <Link to="/registro">Regístrate aquí</Link>
         </div>
@@ -93,7 +99,6 @@ export default function Login() {
         <div className="auth-link-text" style={{ marginTop: '10px' }}>
           <Link to="/olvide-password">¿Olvidaste tu contraseña?</Link>
         </div>
-        {/*  FIN DE LOS ENLACES */}
 
       </div>
     </div>

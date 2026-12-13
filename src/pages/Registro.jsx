@@ -1,6 +1,8 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+
+// 1. La constante va DESPUÉS de los imports
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export default function Registro() {
   const [nombre, setNombre] = useState('');
@@ -10,7 +12,6 @@ export default function Registro() {
   const [exito, setExito] = useState('');
   const navigate = useNavigate();
 
-  // Función para medir la fuerza visualmente
   const medirFuerza = (pass) => {
     let puntos = 0;
     if (pass.length >= 8) puntos++;
@@ -19,9 +20,9 @@ export default function Registro() {
     if (/[^A-Za-z0-9]/.test(pass)) puntos++;
 
     if (pass.length === 0) return { texto: '', color: 'black' };
-    if (puntos <= 2) return { texto: 'Débil', color: '#d32f2f' }; // Rojo
-    if (puntos === 3) return { texto: 'Intermedio', color: '#f57c00' }; // Naranja
-    return { texto: 'Fuerte', color: '#388e3c' }; // Verde
+    if (puntos <= 2) return { texto: 'Débil', color: '#d32f2f' };
+    if (puntos === 3) return { texto: 'Intermedio', color: '#f57c00' };
+    return { texto: 'Fuerte', color: '#388e3c' };
   };
 
   const fuerza = medirFuerza(password);
@@ -32,7 +33,8 @@ export default function Registro() {
     setExito('');
 
     try {
-      const res = await fetch('/api/auth/registro', {
+      // 2. Usamos la variable API_URL
+      const res = await fetch(`${API_URL}/api/auth/registro`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nombre, email, password })
@@ -41,7 +43,6 @@ export default function Registro() {
       const data = await res.json();
 
       if (!res.ok) {
-        // Muestra el error del backend (Ej: "Contraseña débil...")
         setError(data.error);
         return;
       }
@@ -79,7 +80,6 @@ export default function Registro() {
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required style={{ width: '100%' }}/>
         </label>
 
-        {/* Medidor de fuerza de contraseña */}
         {password && (
           <p style={{ margin: 0, fontSize: '0.9em' }}>
             Seguridad: <strong style={{ color: fuerza.color }}>{fuerza.texto}</strong>

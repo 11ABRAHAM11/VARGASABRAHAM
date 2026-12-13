@@ -1,8 +1,10 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 import { createContext, useContext, useEffect, useState } from 'react';
 
-const SGVContext = createContext();
+// 1. Importamos la URL base y le concatenamos la ruta de prendas
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+const API_URL = `${API_BASE_URL}/api/prendas`;
 
+const SGVContext = createContext();
 
 function leer(clave, inicial) {
   const guardado = localStorage.getItem(clave);
@@ -47,7 +49,6 @@ export function SGVProvider({ children }) {
         body: JSON.stringify(prenda)
       });
       
-      // Si el backend devuelve un error (ej. 413 Payload Too Large)
       if (!res.ok) {
         const errorData = await res.json();
         console.error('Error del servidor:', errorData);

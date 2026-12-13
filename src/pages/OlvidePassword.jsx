@@ -1,7 +1,9 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../auth.css';
+
+// 1. La constante va DESPUÉS de los imports
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export default function OlvidePassword() {
   const [email, setEmail] = useState('');
@@ -13,7 +15,8 @@ export default function OlvidePassword() {
     setMensaje(''); setError('');
 
     try {
-      const res = await fetch('/api/auth/olvide-password', {
+      // 2. Usamos API_URL
+      const res = await fetch(`${API_URL}/api/auth/olvide-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email })
