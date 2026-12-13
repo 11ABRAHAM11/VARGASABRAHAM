@@ -1,3 +1,4 @@
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom'; // <-- Asegúrate de tener Link aquí
@@ -84,7 +85,7 @@ export default function Login() {
           </button>
         </form>
 
-        {/* 👇 AQUÍ ESTÁN LOS ENLACES 👇 */}
+        {/*  AQUÍ ESTÁN LOS ENLACES  */}
         <div className="auth-link-text">
           ¿No tienes una cuenta? <Link to="/registro">Regístrate aquí</Link>
         </div>
@@ -92,7 +93,7 @@ export default function Login() {
         <div className="auth-link-text" style={{ marginTop: '10px' }}>
           <Link to="/olvide-password">¿Olvidaste tu contraseña?</Link>
         </div>
-        {/* 👆 FIN DE LOS ENLACES 👆 */}
+        {/*  FIN DE LOS ENLACES */}
 
       </div>
     </div>

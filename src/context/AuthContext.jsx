@@ -1,4 +1,5 @@
 // src/context/AuthContext.jsx
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 import { createContext, useContext, useState } from 'react';
 
 const AuthContext = createContext();
