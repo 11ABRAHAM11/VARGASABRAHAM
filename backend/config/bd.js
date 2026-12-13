@@ -1,4 +1,3 @@
-// config/bd.js
 import { Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
 dotenv.config();
@@ -9,18 +8,24 @@ export const sequelize = new Sequelize(
     process.env.DB_PASSWORD,
     {
         host: process.env.DB_HOST,
+        port: process.env.DB_PORT || 4000, // Puerto de TiDB
         dialect: 'mysql',
-        logging: false
+        logging: false,
+        dialectOptions: {
+            ssl: {
+                rejectUnauthorized: true // Obligatorio para TiDB Cloud
+            }
+        }
     }
 );
 
 export const conectaBD = async () => {
     try {
         await sequelize.authenticate();
-        console.log('Conectado a MySQL (XAMPP) correctamente.');
+        console.log(' Conectado a TiDB Cloud correctamente.');
         await sequelize.sync({ alter: false }); 
-        console.log('Modelos sincronizados.');
+        console.log(' Modelos sincronizados.');
     } catch (error) {
-        console.error('Error de conexión:', error);
+        console.error(' Error de conexión:', error);
     }
 };
