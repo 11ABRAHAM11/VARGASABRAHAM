@@ -9,10 +9,10 @@ export const sequelize = new Sequelize({
 export const conectaBD = async () => {
     try {
         await sequelize.authenticate();
-        console.log('✅ Conectado a SQLite correctamente.');
+        console.log(' Conectado a SQLite correctamente.');
         await sequelize.sync({ alter: true }); 
-        console.log('✅ Modelos y tablas sincronizados.');
+        console.log(' Modelos y tablas sincronizados.');
     } catch (error) {
-        console.error('❌ Error de conexión:', error);
+        console.error(' Error de conexión:', error);
     }
 };

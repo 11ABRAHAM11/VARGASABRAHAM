@@ -119,7 +119,7 @@ export const olvidePassword = async (req, res) => {
             auth: { user: testAccount.user, pass: testAccount.pass }
         });
 
-        const enlace = `http://localhost:5173/reset-password?token=${token}`;
+        const enlace = `https://vargasabraham.vercel.app/reset-password?token=${token}`;
 
         const info = await transporter.sendMail({
             from: '"SGV Soporte" <soporte@sgv.com>',
