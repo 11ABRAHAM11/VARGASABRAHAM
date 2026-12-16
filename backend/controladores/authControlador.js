@@ -4,7 +4,6 @@ import { medirFuerzaPassword, encriptarPassword, compararPassword } from '../uti
 import jwt from 'jsonwebtoken';
 import svgCaptcha from 'svg-captcha';
 import dotenv from 'dotenv';
-import nodemailer from 'nodemailer';
 import crypto from 'crypto';
 import { Op } from 'sequelize';
 
@@ -82,7 +81,7 @@ export const loginUsuario = async (req, res) => {
     }
 };
 
-// 👇 NUEVA FUNCIÓN DE LOGOUT
+// 👇 FUNCIÓN DE LOGOUT (registra SALIDA en logs)
 export const logoutUsuario = async (req, res) => {
     try {
         const usuario_id = req.usuario.id;
@@ -100,6 +99,7 @@ export const logoutUsuario = async (req, res) => {
     }
 };
 
+// 👇 RECUPERACIÓN DE CONTRASEÑA (respuesta inmediata en local)
 export const olvidePassword = async (req, res) => {
     try {
         const { email } = req.body;
@@ -109,37 +109,20 @@ export const olvidePassword = async (req, res) => {
 
         const token = crypto.randomBytes(20).toString('hex');
         usuario.reset_token = token;
-        usuario.reset_token_expira = new Date(Date.now() + 3600000); 
+        usuario.reset_token_expira = new Date(Date.now() + 3600000); // 1 hora
         await usuario.save();
 
-        const testAccount = await nodemailer.createTestAccount();
-        const transporter = nodemailer.createTransport({
-            host: 'smtp.ethereal.email',
-            port: 587,
-            auth: { user: testAccount.user, pass: testAccount.pass }
-        });
-
         const enlace = `http://localhost:5173/reset-password?token=${token}`;
-        
-        const info = await transporter.sendMail({
-            from: '"SGV Soporte" <soporte@sgv.com>',
-            to: usuario.email,
-            subject: 'Recuperación de Contraseña - SGV',
-            html: `
-                <h3>Hola ${usuario.nombre}</h3>
-                <p>Has solicitado restablecer tu contraseña.</p>
-                <p>Haz clic en el siguiente enlace (válido por 1 hora):</p>
-                <a href="${enlace}">Restablecer mi contraseña</a>
-            `
-        });
 
         console.log('=========================================');
-        console.log('📧 CORREO GENERADO. Enlace de recuperación:');
+        console.log('📧 ENLACE DE RECUPERACIÓN GENERADO:');
         console.log(enlace);
-        console.log('Ver correo simulado en:', nodemailer.getTestMessageUrl(info));
         console.log('=========================================');
 
-        res.status(200).json({ mensaje: 'Correo enviado. Revisa la consola del backend para el enlace.' });
+        res.status(200).json({ 
+            mensaje: 'Enlace generado. Revisa la consola del backend.',
+            enlace 
+        });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
