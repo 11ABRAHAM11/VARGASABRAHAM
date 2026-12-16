@@ -30,7 +30,7 @@ export default function Navbar() {
             background: 'transparent', 
             border: 'none', 
             cursor: 'pointer', 
-            color: '#9745a9', // Color rojo para indicar salida
+            color: '#9745a9', // Color morado para indicar salida
             fontWeight: 'bold',
             marginLeft: '10px'
           }}

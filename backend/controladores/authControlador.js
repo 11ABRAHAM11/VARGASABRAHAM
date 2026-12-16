@@ -57,10 +57,10 @@ export const loginUsuario = async (req, res) => {
             usuario.intentos_fallidos += 1;
             
             if (usuario.intentos_fallidos >= 3) {
-                usuario.bloqueado_hasta = new Date(Date.now() + 5 * 60000); // 5 minutos
+                usuario.bloqueado_hasta = new Date(Date.now() + 30 * 1000); // 30 segundos
                 await usuario.save();
                 await Log.create({ usuario_id: usuario.id, ip: req.ip, evento: 'BLOQUEO', browser: req.headers['user-agent'] });
-                return res.status(403).json({ error: 'Límite de intentos alcanzado. Cuenta bloqueada por 5 minutos.' });
+                return res.status(403).json({ error: 'Límite de intentos alcanzado. Cuenta bloqueada por 30 segundos.' });
             }
             
             await usuario.save();

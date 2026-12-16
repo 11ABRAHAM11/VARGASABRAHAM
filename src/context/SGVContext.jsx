@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { useAuth } from './AuthContext';
 
-// 1. Importamos la URL base y le concatenamos la ruta de prendas
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 const API_URL = `${API_BASE_URL}/api/prendas`;
 
@@ -13,26 +13,35 @@ function leer(clave, inicial) {
 }
 
 export function SGVProvider({ children }) {
+  const { token, isAuthenticated } = useAuth();
   const [prendas, setPrendas] = useState([]);
-  
-  // Conjuntos y otros siguen temporalmente en localStorage
+
   const [conjuntos, setConjuntos] = useState(() => leer('sgv_conjuntos', []));
   const [planificador, setPlanificador] = useState(() => leer('sgv_planificador', {}));
   const [historial, setHistorial] = useState(() => leer('sgv_historial', []));
 
-  // 1. Cargar prendas desde MySQL al iniciar
+  // 1. Cargar prendas del usuario logueado
   useEffect(() => {
+    if (!isAuthenticated) {
+      setPrendas([]);
+      return;
+    }
+
     const cargarPrendas = async () => {
       try {
-        const res = await fetch(API_URL);
+        const res = await fetch(API_URL, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) return;
         const data = await res.json();
         setPrendas(data);
       } catch (error) {
         console.error('Error al cargar prendas:', error);
       }
     };
+
     cargarPrendas();
-  }, []);
+  }, [token, isAuthenticated]);
 
   useEffect(() => {
     localStorage.setItem('sgv_conjuntos', JSON.stringify(conjuntos));
@@ -40,19 +49,21 @@ export function SGVProvider({ children }) {
     localStorage.setItem('sgv_historial', JSON.stringify(historial));
   }, [conjuntos, planificador, historial]);
 
-  // 2. Agregar a la Base de Datos
+  // 2. Agregar prenda al usuario logueado
   const agregarPrenda = async (prenda) => {
     try {
       const res = await fetch(API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
         body: JSON.stringify(prenda)
       });
-      
+
       if (!res.ok) {
         const errorData = await res.json();
         console.error('Error del servidor:', errorData);
-        alert('Hubo un error al guardar la imagen. Revisa la consola.');
         return;
       }
 
@@ -63,32 +74,37 @@ export function SGVProvider({ children }) {
     }
   };
 
-  // 3. Editar en la Base de Datos
+  // 3. Editar prenda
   const editarPrenda = async (id, datos) => {
     try {
       const res = await fetch(`${API_URL}/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
         body: JSON.stringify(datos)
       });
       if (res.ok) {
-        const prendasNuevas = prendas.map(p => p.id === id ? { ...p, ...datos } : p);
-        setPrendas(prendasNuevas);
+        setPrendas(prendas.map(p => (p.id === id ? { ...p, ...datos } : p)));
       }
     } catch (error) {
       console.error('Error al editar prenda:', error);
     }
   };
 
-  // 4. Eliminar (Lógico) en la Base de Datos
+  // 4. Eliminación lógica
   const eliminarPrenda = async (id) => {
     try {
-      const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+      const res = await fetch(`${API_URL}/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
       if (res.ok) {
         setPrendas(prendas.filter(p => p.id !== id));
-        
+
         const conjuntosNuevos = conjuntos.map((c) => {
-          if (c.prendas.includes(id)) {
+          if (c.prendas && c.prendas.includes(id)) {
             return { ...c, completo: false, faltantes: [...c.faltantes, 'Prenda eliminada'] };
           }
           return c;
@@ -101,11 +117,7 @@ export function SGVProvider({ children }) {
   };
 
   const alternarFavorito = (id) => {
-    const conjuntosNuevos = conjuntos.map((c) => {
-      if (c.id === id) return { ...c, favorito: !c.favorito };
-      return c;
-    });
-    setConjuntos(conjuntosNuevos);
+    setConjuntos(conjuntos.map(c => (c.id === id ? { ...c, favorito: !c.favorito } : c)));
   };
 
   return (

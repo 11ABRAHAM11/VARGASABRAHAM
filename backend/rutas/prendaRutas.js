@@ -1,5 +1,6 @@
 import express from 'express';
 import { obtPrendas, insertaPrenda, actualizaPrenda, eliminaPrenda } from '../controladores/prendaControlador.js';
+import { verificarToken } from '../middlewares/authMiddleware.js';
 
 const rutas = express.Router();
 
@@ -7,20 +8,26 @@ const rutas = express.Router();
  * @swagger
  * /api/prendas:
  *   get:
- *     summary: Obtener todas las prendas activas
+ *     summary: Obtener todas las prendas activas del usuario autenticado
  *     tags: [Prendas]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Lista de prendas devuelta con éxito
+ *       401:
+ *         description: Token no proporcionado o inválido
  */
-rutas.get('/', obtPrendas);
+rutas.get('/', verificarToken, obtPrendas);
 
 /**
  * @swagger
  * /api/prendas:
  *   post:
- *     summary: Registrar una nueva prenda
+ *     summary: Registrar una nueva prenda para el usuario autenticado
  *     tags: [Prendas]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -47,14 +54,16 @@ rutas.get('/', obtPrendas);
  *       201:
  *         description: Prenda creada
  */
-rutas.post('/', insertaPrenda);
+rutas.post('/', verificarToken, insertaPrenda);
 
 /**
  * @swagger
  * /api/prendas/{id}:
  *   put:
- *     summary: Actualizar una prenda existente
+ *     summary: Actualizar una prenda existente del usuario autenticado
  *     tags: [Prendas]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -81,15 +90,19 @@ rutas.post('/', insertaPrenda);
  *     responses:
  *       200:
  *         description: Prenda actualizada
+ *       403:
+ *         description: No tienes permiso sobre esta prenda
  */
-rutas.put('/:id', actualizaPrenda);
+rutas.put('/:id', verificarToken, actualizaPrenda);
 
 /**
  * @swagger
  * /api/prendas/{id}:
  *   delete:
- *     summary: Eliminar lógicamente una prenda
+ *     summary: Eliminar lógicamente una prenda del usuario autenticado
  *     tags: [Prendas]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -99,7 +112,9 @@ rutas.put('/:id', actualizaPrenda);
  *     responses:
  *       200:
  *         description: Prenda eliminada
+ *       403:
+ *         description: No tienes permiso sobre esta prenda
  */
-rutas.delete('/:id', eliminaPrenda);
+rutas.delete('/:id', verificarToken, eliminaPrenda);
 
 export default rutas;
