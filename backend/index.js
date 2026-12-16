@@ -13,25 +13,30 @@ import { iniciarVigilante } from './utils/watcher.js';
 dotenv.config();
 const app = express();
 
-// 1. ¡CRUCIAL PARA RENDER! Confiar en el proxy para que las cookies viajen seguras
+// Detecta automáticamente si estamos en local (XAMPP) o en la nube (Render)
+const esProduccion = process.env.NODE_ENV === 'production';
+
+// 1. Confiar en proxy (necesario en Render para HTTPS)
 app.set('trust proxy', 1);
 
-// 2. Configurar CORS para aceptar peticiones con cookies desde Vercel
+// 2. CORS dinámico: en local acepta localhost:5173, en producción acepta Vercel
 app.use(cors({
-    origin: 'https://vargasabraham.vercel.app',
+    origin: esProduccion 
+        ? 'https://vargasabraham.vercel.app' 
+        : ['http://localhost:5173', 'http://localhost:3000'],
     credentials: true
 }));
 
 app.use(express.json({ limit: '50mb' }));
 
-// 3. Configurar la sesión para producción (sameSite: 'none' y secure: true)
+// 3. Sesión para el CAPTCHA (adaptada al entorno)
 app.use(session({
     secret: 'secreto_captcha',
     resave: false,
     saveUninitialized: true,
     cookie: {
-        secure: true,      // Requerido en HTTPS (Render usa HTTPS)
-        sameSite: 'none',  // Permite enviar la cookie entre dominios distintos
+        secure: esProduccion,                       // true en Render (HTTPS), false en local (HTTP)
+        sameSite: esProduccion ? 'none' : 'lax',    // 'none' entre dominios, 'lax' en local
         maxAge: 3600000
     }
 }));
@@ -52,6 +57,6 @@ app.get('/', (req, res) => {
 
 const PUERTO = process.env.PUERTO || 3000;
 app.listen(PUERTO, () => {
-    console.log(` Servidor en http://localhost:${PUERTO}`);
-    console.log(` Documentación Swagger en http://localhost:${PUERTO}/api-docs`);
+    console.log(`🚀 Servidor en http://localhost:${PUERTO}`);
+    console.log(`📄 Documentación Swagger en http://localhost:${PUERTO}/api-docs`);
 });
